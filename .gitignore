@@ -1,0 +1,17 @@
+# 调试截图、日志、临时脚本与旧版备份
+_*
+*.log
+
+# 依赖与构建产物
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# 本地自签名 TLS 证书与私钥
+*.pem
+*.key
+*.crt
+
+# macOS 系统文件
+.DS_Store

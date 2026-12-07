@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>北欧圣诞夜 · 松针级圣诞树</title>
+<link rel="stylesheet" href="./styles/main.css" />
+</head>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="vignette"></div>
+
+<header>
+  <h1>✦ 北欧<span>圣诞夜</span></h1>
+  <p>滚轮 / 双指缩放看松针细节 · 拖拽环绕 · 画一笔挂上树 · 点击树梢撒星光</p>
+</header>
+<div id="hintBadge">载入中…</div>
+
+<div id="zoomDock">
+  <button id="zoomIn" title="拉近">＋</button>
+  <button id="zoomOut" title="拉远">－</button>
+</div>
+
+<div id="toolbar">
+  <button class="tool" id="btnCam">📷 手势</button>
+  <button class="tool" id="btnPhone">📱 手机</button>
+  <button class="tool" id="btnView">👀 视角：圣诞树</button>
+  <button class="tool" id="btnMusic">🔊 音乐</button>
+  <button class="tool" id="btnSpin">暂停环绕</button>
+  <button class="tool" id="btnClear">清空挂饰</button>
+</div>
+
+<div id="globalToast"></div>
+
+<div id="camWrap">
+  <div class="cap"><b id="camTitle"><i class="live-dot"></i>✋ 手势镜头</b><em id="camState">未开启</em></div>
+  <div id="camStage">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <canvas id="camOverlay"></canvas>
+    <div id="camBadge">等待手势…</div>
+  </div>
+  <div class="row">
+    <button class="mini" id="camFlip">切换镜头</button>
+    <button class="mini" id="camOff">关闭</button>
+  </div>
+  <div class="modes">
+    <button class="mode on" id="modeAuto">自动手势</button>
+    <button class="mode" id="modeDraw">指尖画笔</button>
+  </div>
+  <ul class="gg" id="ggAuto">
+    <li><i>✋</i>张开手掌左右移 · 旋转圣诞树</li>
+    <li><i>🤏</i>拇指+食指拉开/合并 · 远近缩放</li>
+    <li><i>✌</i>剪刀手保持 0.45 秒 · 切换视角画面</li>
+    <li><i>☝</i>仅伸食指 · 空中画挂饰（○/▢/⬡/∞/J/▽）</li>
+    <li><i>✊</i>画完握拳保持 1.1 秒 · 确认挂树（张掌取消）</li>
+  </ul>
+  <ul class="gg" id="ggDraw" style="display:none">
+    <li><i>☝</i>伸出食指在空中自由画形状</li>
+    <li><i>✊</i>画完握拳保持 1.1 秒 · 确认挂上树</li>
+    <li><i>✋</i>张开手掌保持 · 取消当前笔画</li>
+  </ul>
+  <div id="camTip"></div>
+  <div class="foot">已隐藏真人镜头画面，仅实时显示 21 点手部骨架。</div>
+</div>
+
+<div id="phoneCard">
+  <div class="cap"><b>📱 连接手机摄像头</b><em>仅调用镜头</em></div>
+  <div class="qr" id="phoneQR">正在生成连接码…</div>
+  <div id="phoneStatus">正在建立连接通道…</div>
+  <ol>
+    <li>手机扫码打开，<strong>不会加载 3D 圣诞画面</strong>，只调用手机摄像头</li>
+    <li>允许摄像头权限后，画面通过点对点直传给电脑做手势识别</li>
+    <li>连上后窗口自动停靠右侧，并隐藏右下角鼠标画板</li>
+  </ol>
+  <div class="hint" id="phoneHint"></div>
+  <div class="row">
+    <button class="mini" id="phoneCopy">复制连接链接</button>
+    <button class="mini" id="phoneClose">关闭</button>
+  </div>
+  <div class="foot">点对点 WebRTC 直连，画面不经过任何服务器；需要本机用 <code>serve_cam.py</code> 打开本页才能连手机。</div>
+</div>
+
+<div id="phoneCamOnlyUI">
+  <div class="mob-hd">
+    <h2>📱 手机手势镜头</h2>
+    <p>仅调用摄像头传给电脑 · 本机不渲染 3D 画面</p>
+    <div id="mobStatusPill">正在请求摄像头…</div>
+  </div>
+  <div id="mobStage">
+    <video id="mobCamVideo" playsinline muted autoplay></video>
+  </div>
+  <div class="mob-actions">
+    <button class="mob-btn" id="mobFlip">切换镜头</button>
+    <button class="mob-btn" id="mobDim">省电暗屏</button>
+    <button class="mob-btn danger" id="mobDisconnect">断开</button>
+  </div>
+</div>
+<div id="mobDimCurtain">
+  <span>🌙 省电暗屏中 · 摄像头持续传输给电脑</span>
+  <span style="font-size:11px;opacity:.55">轻触屏幕任意位置唤醒</span>
+</div>
+
+<div id="padWrap">
+  <div class="cap"><b>✎ 画一笔</b><em>自动识别 · 颜色随机</em></div>
+  <canvas id="pad"></canvas>
+  <div id="toast"></div>
+  <div class="legend">
+    <span class="lg"><i>○</i>圆 = 彩球</span>
+    <span class="lg"><i>▢</i>方 = 礼盒</span>
+    <span class="lg"><i>⬡</i>六边形 = 雪花</span>
+    <span class="lg"><i>∞</i>∞ = 蝴蝶结</span>
+    <span class="lg"><i>ʃ</i>J/钩 = 拐杖糖</span>
+    <span class="lg"><i>▽</i>三角/V = 冰晶</span>
+  </div>
+  <div class="foot">松手后树会转过来，把挂饰推到你眼前。</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://registry.npmmirror.com/three/0.170.0/files/build/three.module.js",
+    "three/addons/": "https://registry.npmmirror.com/three/0.170.0/files/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

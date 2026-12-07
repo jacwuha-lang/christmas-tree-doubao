@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#050a14" />
+<title>手机手势镜头 · 北欧圣诞夜</title>
+<link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body class="phone-only">
+<div id="phoneCamOnlyUI">
+  <div class="mob-hd">
+    <h2>📱 手机手势镜头</h2>
+    <p>仅调用摄像头传给电脑 · 本机不渲染 3D 画面</p>
+    <div id="mobStatusPill">正在请求摄像头…</div>
+  </div>
+  <div id="mobStage">
+    <video id="mobCamVideo" playsinline muted autoplay></video>
+  </div>
+  <div class="mob-actions">
+    <button class="mob-btn wish" id="mobWishBtn">✉️ 祝福卡</button>
+    <button class="mob-btn" id="mobFlip">切镜头</button>
+    <button class="mob-btn" id="mobDim">暗屏</button>
+    <button class="mob-btn danger" id="mobDisconnect">断开</button>
+  </div>
+</div>
+<div id="mobWishModal">
+  <div class="wish-card">
+    <div class="wish-hd">
+      <b>✉️ 写一张圣诞祝福卡</b>
+      <button type="button" id="wishClose">✕</button>
+    </div>
+    <label class="wish-lbl">你的署名（选填）</label>
+    <input id="wishName" type="text" maxlength="12" placeholder="例如：小明 / Luna" />
+    <label class="wish-lbl">祝福语</label>
+    <textarea id="wishText" rows="3" maxlength="48" placeholder="写下你的圣诞心愿，挂到圣诞树上…"></textarea>
+    <div class="wish-presets">
+      <button type="button" class="wp" data-t="圣诞快乐，平安顺遂 ✨">圣诞快乐 ✨</button>
+      <button type="button" class="wp" data-t="愿冬夜星光常伴左右 ❄️">冬夜星光 ❄️</button>
+      <button type="button" class="wp" data-t="岁岁常欢愉，万事皆胜意 🎄">万事胜意 🎄</button>
+    </div>
+    <div class="wish-themes" id="wishThemes">
+      <button type="button" class="wt on" data-th="gold">暖金</button>
+      <button type="button" class="wt" data-th="red">绯红</button>
+      <button type="button" class="wt" data-th="green">松绿</button>
+      <button type="button" class="wt" data-th="ice">冰雪蓝</button>
+    </div>
+    <button type="button" class="wish-send" id="wishSend">🎄 挂上圣诞树</button>
+    <div id="wishTip"></div>
+  </div>
+</div>
+<div id="mobDimCurtain">
+  <span>🌙 省电暗屏中 · 摄像头持续传输给电脑</span>
+  <span style="font-size:11px;opacity:.55">轻触屏幕任意位置唤醒</span>
+</div>
+
+<script type="module">
+import { runPhoneCamOnly } from './src/interaction/phoneCamOnly.js';
+const room = new URLSearchParams(location.search).get('camonly');
+if (room) {
+  runPhoneCamOnly(room);
+} else {
+  document.getElementById('phoneCamOnlyUI').classList.add('on');
+  document.getElementById('mobStatusPill').textContent = '缺少配对码 · 请重新扫电脑上的二维码';
+}
+</script>
+</body>
+</html>
